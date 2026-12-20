@@ -74,7 +74,7 @@ class OverlayController: NSObject {
     let lock = NSLock()
 
     override init() {
-        let width: CGFloat = 124
+        let width: CGFloat = 136
         let height: CGFloat = 56
         let titleH: CGFloat = 16
 
@@ -125,23 +125,23 @@ class OverlayController: NSObject {
 
         cpuLabel = NSTextField(labelWithString: "CPU ---")
         cpuLabel.font = font
-        cpuLabel.frame = NSRect(x: 6, y: contentTop - 18, width: 52, height: 16)
+        cpuLabel.frame = NSRect(x: 6, y: contentTop - 18, width: 56, height: 16)
         effectView.addSubview(cpuLabel)
 
         gpuLabel = NSTextField(labelWithString: "GPU ---")
         gpuLabel.font = font
-        gpuLabel.frame = NSRect(x: 60, y: contentTop - 18, width: 58, height: 16)
+        gpuLabel.frame = NSRect(x: 64, y: contentTop - 18, width: 66, height: 16)
         gpuLabel.alignment = .right
         effectView.addSubview(gpuLabel)
 
         ramLabel = NSTextField(labelWithString: "RAM ---")
         ramLabel.font = font
-        ramLabel.frame = NSRect(x: 6, y: 4, width: 52, height: 16)
+        ramLabel.frame = NSRect(x: 6, y: 4, width: 56, height: 16)
         effectView.addSubview(ramLabel)
 
         tempLabel = NSTextField(labelWithString: "T ---")
         tempLabel.font = font
-        tempLabel.frame = NSRect(x: 60, y: 4, width: 58, height: 16)
+        tempLabel.frame = NSRect(x: 64, y: 4, width: 66, height: 16)
         tempLabel.alignment = .right
         effectView.addSubview(tempLabel)
 
