@@ -33,9 +33,9 @@ class OverlayController: NSObject {
     let lock = NSLock()
 
     override init() {
-        let width: CGFloat = 196
-        let height: CGFloat = 60
-        let titleH: CGFloat = 18
+        let width: CGFloat = 148
+        let height: CGFloat = 56
+        let titleH: CGFloat = 16
 
         panel = NSPanel(contentRect: NSRect(x: 1348, y: 30, width: width, height: height),
                         styleMask: [.borderless, .nonactivatingPanel],
@@ -70,7 +70,7 @@ class OverlayController: NSObject {
         titleLabel.frame = NSRect(x: 8, y: 2, width: 60, height: 14)
         titleBar.addSubview(titleLabel)
 
-        starButton = NSButton(frame: NSRect(x: width - 26, y: 1, width: 20, height: 16))
+        starButton = NSButton(frame: NSRect(x: width - 22, y: 0, width: 18, height: 16))
         starButton.title = "★"
         starButton.bezelStyle = .inline
         starButton.isBordered = false
@@ -83,23 +83,23 @@ class OverlayController: NSObject {
 
         cpuLabel = NSTextField(labelWithString: "CPU ---")
         cpuLabel.font = font
-        cpuLabel.frame = NSRect(x: 8, y: contentTop - 18, width: 88, height: 16)
+        cpuLabel.frame = NSRect(x: 6, y: contentTop - 18, width: 68, height: 16)
         effectView.addSubview(cpuLabel)
 
         gpuLabel = NSTextField(labelWithString: "GPU ---")
         gpuLabel.font = font
-        gpuLabel.frame = NSRect(x: width - 96, y: contentTop - 18, width: 88, height: 16)
+        gpuLabel.frame = NSRect(x: 76, y: contentTop - 18, width: 66, height: 16)
         gpuLabel.alignment = .right
         effectView.addSubview(gpuLabel)
 
         ramLabel = NSTextField(labelWithString: "RAM ---")
         ramLabel.font = font
-        ramLabel.frame = NSRect(x: 8, y: 4, width: 88, height: 16)
+        ramLabel.frame = NSRect(x: 6, y: 4, width: 68, height: 16)
         effectView.addSubview(ramLabel)
 
         tempLabel = NSTextField(labelWithString: "T ---")
         tempLabel.font = font
-        tempLabel.frame = NSRect(x: width - 96, y: 4, width: 88, height: 16)
+        tempLabel.frame = NSRect(x: 76, y: 4, width: 66, height: 16)
         tempLabel.alignment = .right
         effectView.addSubview(tempLabel)
 
