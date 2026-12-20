@@ -77,8 +77,12 @@ class OverlayController: NSObject {
         let width: CGFloat = 136
         let height: CGFloat = 56
         let titleH: CGFloat = 16
+        let screenW = NSScreen.main?.frame.width ?? 1728
+        let screenH = NSScreen.main?.frame.height ?? 1117
+        let rightX = screenW - width - 30
+        let topY = screenH - height - 30
 
-        panel = NSPanel(contentRect: NSRect(x: 1348, y: 30, width: width, height: height),
+        panel = NSPanel(contentRect: NSRect(x: rightX, y: topY, width: width, height: height),
                         styleMask: [.borderless, .nonactivatingPanel],
                         backing: .buffered, defer: false)
         panel.isFloatingPanel = true
@@ -171,7 +175,9 @@ class OverlayController: NSObject {
 
     @objc func quitApp() { NSApp.terminate(nil) }
     @objc func resetPos() {
-        panel.setFrameOrigin(NSPoint(x: 1348, y: 30))
+        let screenW = NSScreen.main?.frame.width ?? 1728
+        let screenH = NSScreen.main?.frame.height ?? 1117
+        panel.setFrameOrigin(NSPoint(x: screenW - 136 - 30, y: screenH - 56 - 30))
     }
 
     func startReader() {
