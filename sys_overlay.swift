@@ -95,13 +95,28 @@ class OverlayController: NSObject {
         panel.orderFrontRegardless()
 
         effectView = NSVisualEffectView(frame: NSRect(x: 0, y: 0, width: width, height: height))
-        effectView.material = .hudWindow
+        effectView.material = .popover
         effectView.blendingMode = .behindWindow
         effectView.state = .active
         effectView.wantsLayer = true
-        effectView.layer?.cornerRadius = 12
+        effectView.layer?.cornerRadius = 16
         effectView.layer?.masksToBounds = true
+        // Subtle colored border glow.
+        effectView.layer?.borderWidth = 1
+        effectView.layer?.borderColor = NSColor(red: 0.6, green: 0.4, blue: 1.0, alpha: 0.35).cgColor
         panel.contentView = effectView
+
+        // Gradient overlay for liquid-glass feel.
+        let gradient = CAGradientLayer()
+        gradient.frame = effectView.bounds
+        gradient.colors = [
+            NSColor(red: 0.35, green: 0.2, blue: 0.7, alpha: 0.25).cgColor,
+            NSColor(red: 0.1, green: 0.25, blue: 0.6, alpha: 0.15).cgColor,
+            NSColor(red: 0.05, green: 0.1, blue: 0.25, alpha: 0.35).cgColor
+        ]
+        gradient.startPoint = CGPoint(x: 0.0, y: 0.0)
+        gradient.endPoint = CGPoint(x: 1.0, y: 1.0)
+        effectView.layer?.insertSublayer(gradient, at: 0)
 
         // Rectangular title bar (sharp corners) with gradient.
         titleBar = TitleBarView(frame: NSRect(x: 0, y: height - titleH, width: width, height: titleH))
