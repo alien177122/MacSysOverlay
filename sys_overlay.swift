@@ -70,6 +70,7 @@ class OverlayController: NSObject {
     let gpuLabel: NSTextField
     let ramLabel: NSTextField
     let tempLabel: NSTextField
+    let powerLabel: NSTextField
     var latest: [String: Any] = [:]
     let lock = NSLock()
 
@@ -115,6 +116,13 @@ class OverlayController: NSObject {
         titleLabel.textColor = NSColor(white: 0.95, alpha: 1.0)
         titleLabel.frame = NSRect(x: 8, y: 2, width: 40, height: 12)
         titleBar.addSubview(titleLabel)
+
+        powerLabel = NSTextField(labelWithString: "-- W")
+        powerLabel.font = NSFont.monospacedSystemFont(ofSize: 10, weight: .bold)
+        powerLabel.textColor = NSColor(white: 0.95, alpha: 1.0)
+        powerLabel.alignment = .center
+        powerLabel.frame = NSRect(x: 44, y: 2, width: 48, height: 12)
+        titleBar.addSubview(powerLabel)
 
         starButton = NSButton(frame: NSRect(x: width - 20, y: 0, width: 18, height: 16))
         starButton.title = "★"
@@ -251,6 +259,9 @@ class OverlayController: NSObject {
 
         tempLabel.stringValue = String(format: "T %4.1f°C", t)
         tempLabel.textColor = colorForTemp(t)
+
+        let power = soc["total_power"] as? Double ?? 0
+        powerLabel.stringValue = String(format: "%.1f W", power)
     }
 }
 
