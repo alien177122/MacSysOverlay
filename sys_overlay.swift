@@ -1,13 +1,35 @@
 import AppKit
 import Foundation
 
-// Draggable title bar view.
+// Draggable title bar view with gradient background and hand cursor on hover.
 class TitleBarView: NSView {
     weak var windowToMove: NSWindow?
     var mouseStart: NSPoint = .zero
     var windowStart: NSPoint = .zero
+    var trackingArea: NSTrackingArea?
+
+    override func updateTrackingAreas() {
+        super.updateTrackingAreas()
+        if let ta = trackingArea { removeTrackingArea(ta) }
+        let ta = NSTrackingArea(rect: bounds,
+                                options: [.mouseEnteredAndExited, .activeAlways, .cursorUpdate, .inVisibleRect],
+                                owner: self, userInfo: nil)
+        addTrackingArea(ta)
+        trackingArea = ta
+    }
+
+    override func mouseEntered(with event: NSEvent) {
+        NSCursor.openHand.set()
+    }
+    override func mouseExited(with event: NSEvent) {
+        NSCursor.arrow.set()
+    }
+    override func cursorUpdate(with event: NSEvent) {
+        NSCursor.openHand.set()
+    }
 
     override func mouseDown(with event: NSEvent) {
+        NSCursor.closedHand.set()
         mouseStart = NSEvent.mouseLocation
         windowStart = windowToMove?.frame.origin ?? .zero
     }
@@ -17,6 +39,25 @@ class TitleBarView: NSView {
         let dx = mouseNow.x - mouseStart.x
         let dy = mouseNow.y - mouseStart.y
         w.setFrameOrigin(NSPoint(x: windowStart.x + dx, y: windowStart.y + dy))
+    }
+    override func mouseUp(with event: NSEvent) {
+        NSCursor.openHand.set()
+    }
+
+    override func draw(_ dirtyRect: NSRect) {
+        // Gradient background (dark blue -> purple).
+        let gradient = NSGradient(colors: [
+            NSColor(red: 0.12, green: 0.18, blue: 0.45, alpha: 0.95),
+            NSColor(red: 0.35, green: 0.12, blue: 0.55, alpha: 0.95)
+        ])
+        gradient?.draw(in: bounds, angle: 0)
+        // Bottom separator line.
+        let line = NSBezierPath()
+        line.move(to: NSPoint(x: 0, y: 0.5))
+        line.line(to: NSPoint(x: bounds.width, y: 0.5))
+        NSColor(white: 1.0, alpha: 0.15).setStroke()
+        line.lineWidth = 1
+        line.stroke()
     }
 }
 
@@ -57,20 +98,21 @@ class OverlayController: NSObject {
         effectView.layer?.masksToBounds = true
         panel.contentView = effectView
 
-        // Title bar (draggable "hat").
+        // Rectangular title bar (sharp corners) with gradient.
         titleBar = TitleBarView(frame: NSRect(x: 0, y: height - titleH, width: width, height: titleH))
         titleBar.windowToMove = panel
         titleBar.wantsLayer = true
-        titleBar.layer?.backgroundColor = NSColor(white: 0.0, alpha: 0.25).cgColor
+        titleBar.layer?.cornerRadius = 0
+        titleBar.layer?.masksToBounds = true
         effectView.addSubview(titleBar)
 
         let titleLabel = NSTextField(labelWithString: "SYS")
         titleLabel.font = NSFont.monospacedSystemFont(ofSize: 10, weight: .bold)
-        titleLabel.textColor = NSColor(white: 0.85, alpha: 1.0)
-        titleLabel.frame = NSRect(x: 8, y: 2, width: 60, height: 14)
+        titleLabel.textColor = NSColor(white: 0.95, alpha: 1.0)
+        titleLabel.frame = NSRect(x: 8, y: 2, width: 40, height: 12)
         titleBar.addSubview(titleLabel)
 
-        starButton = NSButton(frame: NSRect(x: width - 22, y: 0, width: 18, height: 16))
+        starButton = NSButton(frame: NSRect(x: width - 20, y: 0, width: 18, height: 16))
         starButton.title = "★"
         starButton.bezelStyle = .inline
         starButton.isBordered = false
