@@ -1,9 +1,30 @@
 import AppKit
 import Foundation
 
+// Draggable title bar view.
+class TitleBarView: NSView {
+    weak var windowToMove: NSWindow?
+    var dragStart: NSPoint = .zero
+    var windowStart: NSPoint = .zero
+
+    override func mouseDown(with event: NSEvent) {
+        dragStart = event.locationInWindow
+        windowStart = windowToMove?.frame.origin ?? .zero
+    }
+    override func mouseDragged(with event: NSEvent) {
+        guard let w = windowToMove else { return }
+        let loc = event.locationInWindow
+        let dx = loc.x - dragStart.x
+        let dy = loc.y - dragStart.y
+        w.setFrameOrigin(NSPoint(x: windowStart.x + dx, y: windowStart.y + dy))
+    }
+}
+
 class OverlayController: NSObject {
     let panel: NSPanel
     let effectView: NSVisualEffectView
+    let titleBar: TitleBarView
+    let starButton: NSButton
     let cpuLabel: NSTextField
     let gpuLabel: NSTextField
     let ramLabel: NSTextField
@@ -12,9 +33,9 @@ class OverlayController: NSObject {
     let lock = NSLock()
 
     override init() {
-        // Compact size fitted tightly to the two rows of digits.
-        let width: CGFloat = 216
-        let height: CGFloat = 56
+        let width: CGFloat = 196
+        let height: CGFloat = 60
+        let titleH: CGFloat = 18
 
         panel = NSPanel(contentRect: NSRect(x: 1348, y: 30, width: width, height: height),
                         styleMask: [.borderless, .nonactivatingPanel],
@@ -24,48 +45,91 @@ class OverlayController: NSObject {
         panel.hasShadow = true
         panel.backgroundColor = .clear
         panel.isOpaque = false
+        panel.collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary, .stationary]
         panel.orderFrontRegardless()
 
-        // Liquid-glass background with rounded corners.
         effectView = NSVisualEffectView(frame: NSRect(x: 0, y: 0, width: width, height: height))
         effectView.material = .hudWindow
         effectView.blendingMode = .behindWindow
         effectView.state = .active
         effectView.wantsLayer = true
-        effectView.layer?.cornerRadius = 14
+        effectView.layer?.cornerRadius = 12
         effectView.layer?.masksToBounds = true
         panel.contentView = effectView
 
-        let font = NSFont.monospacedSystemFont(ofSize: 12, weight: .bold)
+        // Title bar (draggable "hat").
+        titleBar = TitleBarView(frame: NSRect(x: 0, y: height - titleH, width: width, height: titleH))
+        titleBar.windowToMove = panel
+        titleBar.wantsLayer = true
+        titleBar.layer?.backgroundColor = NSColor(white: 0.0, alpha: 0.25).cgColor
+        effectView.addSubview(titleBar)
+
+        let titleLabel = NSTextField(labelWithString: "SYS")
+        titleLabel.font = NSFont.monospacedSystemFont(ofSize: 10, weight: .bold)
+        titleLabel.textColor = NSColor(white: 0.85, alpha: 1.0)
+        titleLabel.frame = NSRect(x: 8, y: 2, width: 60, height: 14)
+        titleBar.addSubview(titleLabel)
+
+        starButton = NSButton(frame: NSRect(x: width - 26, y: 1, width: 20, height: 16))
+        starButton.title = "★"
+        starButton.bezelStyle = .inline
+        starButton.isBordered = false
+        starButton.font = NSFont.systemFont(ofSize: 11)
+        starButton.contentTintColor = NSColor(red: 1.0, green: 0.85, blue: 0.2, alpha: 1.0)
+        titleBar.addSubview(starButton)
+
+        let font = NSFont.monospacedSystemFont(ofSize: 11, weight: .bold)
+        let contentTop = height - titleH - 2
 
         cpuLabel = NSTextField(labelWithString: "CPU ---")
         cpuLabel.font = font
-        cpuLabel.frame = NSRect(x: 10, y: height - 26, width: 96, height: 18)
+        cpuLabel.frame = NSRect(x: 8, y: contentTop - 18, width: 88, height: 16)
         effectView.addSubview(cpuLabel)
 
         gpuLabel = NSTextField(labelWithString: "GPU ---")
         gpuLabel.font = font
-        gpuLabel.frame = NSRect(x: width - 106, y: height - 26, width: 96, height: 18)
+        gpuLabel.frame = NSRect(x: width - 96, y: contentTop - 18, width: 88, height: 16)
         gpuLabel.alignment = .right
         effectView.addSubview(gpuLabel)
 
         ramLabel = NSTextField(labelWithString: "RAM ---")
         ramLabel.font = font
-        ramLabel.frame = NSRect(x: 10, y: 6, width: 96, height: 18)
+        ramLabel.frame = NSRect(x: 8, y: 4, width: 88, height: 16)
         effectView.addSubview(ramLabel)
 
         tempLabel = NSTextField(labelWithString: "T ---")
         tempLabel.font = font
-        tempLabel.frame = NSRect(x: width - 106, y: 6, width: 96, height: 18)
+        tempLabel.frame = NSRect(x: width - 96, y: 4, width: 88, height: 16)
         tempLabel.alignment = .right
         effectView.addSubview(tempLabel)
 
         super.init()
 
+        starButton.target = self
+        starButton.action = #selector(showSettings(_:))
+
         startReader()
         Timer.scheduledTimer(withTimeInterval: 1.5, repeats: true) { [weak self] _ in
             self?.updateUI()
         }
+    }
+
+    @objc func showSettings(_ sender: Any?) {
+        let menu = NSMenu()
+        let quit = NSMenuItem(title: "Quit", action: #selector(quitApp), keyEquivalent: "q")
+        quit.target = self
+        menu.addItem(quit)
+        let reset = NSMenuItem(title: "Reset position", action: #selector(resetPos), keyEquivalent: "")
+        reset.target = self
+        menu.addItem(reset)
+        if let btn = sender as? NSButton {
+            menu.popUp(positioning: nil, at: NSPoint(x: 0, y: btn.bounds.height + 2), in: btn)
+        }
+    }
+
+    @objc func quitApp() { NSApp.terminate(nil) }
+    @objc func resetPos() {
+        panel.setFrameOrigin(NSPoint(x: 1348, y: 30))
     }
 
     func startReader() {
@@ -76,11 +140,7 @@ class OverlayController: NSObject {
             let pipe = Pipe()
             task.standardOutput = pipe
             task.standardError = Pipe()
-            do {
-                try task.run()
-            } catch {
-                return
-            }
+            do { try task.run() } catch { return }
             let handle = pipe.fileHandleForReading
             var buffer = ""
             while true {
