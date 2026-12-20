@@ -4,18 +4,18 @@ import Foundation
 // Draggable title bar view.
 class TitleBarView: NSView {
     weak var windowToMove: NSWindow?
-    var dragStart: NSPoint = .zero
+    var mouseStart: NSPoint = .zero
     var windowStart: NSPoint = .zero
 
     override func mouseDown(with event: NSEvent) {
-        dragStart = event.locationInWindow
+        mouseStart = NSEvent.mouseLocation
         windowStart = windowToMove?.frame.origin ?? .zero
     }
     override func mouseDragged(with event: NSEvent) {
         guard let w = windowToMove else { return }
-        let loc = event.locationInWindow
-        let dx = loc.x - dragStart.x
-        let dy = loc.y - dragStart.y
+        let mouseNow = NSEvent.mouseLocation
+        let dx = mouseNow.x - mouseStart.x
+        let dy = mouseNow.y - mouseStart.y
         w.setFrameOrigin(NSPoint(x: windowStart.x + dx, y: windowStart.y + dy))
     }
 }
